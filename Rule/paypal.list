@@ -1,7 +1,8 @@
 # NAME: Paypal
 # AUTHOR: Xiao
-# UPDATED: 2026-09-30
+# UPDATED: 2026-12-11
 # https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/PayPal/PayPal.list
+# 已删除会被更早的 skk 去广告、CDN 或 Microsoft 规则先命中的条目（在本列表里不会生效）
 
 DOMAIN-SUFFIX,account-paypal.info
 DOMAIN-SUFFIX,account-paypal.net
@@ -197,7 +198,6 @@ DOMAIN-SUFFIX,paypalnet.org
 DOMAIN-SUFFIX,paypalnetwork.info
 DOMAIN-SUFFIX,paypalnetwork.net
 DOMAIN-SUFFIX,paypalnetwork.org
-DOMAIN-SUFFIX,paypalobjects.com
 DOMAIN-SUFFIX,paypalonline.net
 DOMAIN-SUFFIX,paypalonline.org
 DOMAIN-SUFFIX,paypalprepagata.com
@@ -221,7 +221,6 @@ DOMAIN-SUFFIX,pypl.tv
 DOMAIN-SUFFIX,s-xoom.com
 DOMAIN-SUFFIX,secure-paypal.info
 DOMAIN-SUFFIX,securepaypal.info
-DOMAIN-SUFFIX,simility.com
 DOMAIN-SUFFIX,sslpaypal.org
 DOMAIN-SUFFIX,swiftbank.info
 DOMAIN-SUFFIX,swiftbank.us

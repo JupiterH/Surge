@@ -1,6 +1,6 @@
 # NAME: AI
 # AUTHOR: Xiao
-# UPDATED: 2026-11-26
+# UPDATED: 2026-12-11
 # 合并自三处来源，按来源分组：
 #   1. 自用：Claude、Muse AI、Ultra Mobile（原 us.list）
 #   2. Sukka's Ruleset（AGPL 3.0）https://ruleset.skk.moe/List/non_ip/ai.conf ，快照 2026-11-24（源站更新于 2026-11-19）
@@ -8,6 +8,7 @@
 #   3. MagicRule GlobalAI https://magicrule.pages.dev ，只取前两者及 skk ip/ai.conf 未收录的部分，并去除国内 AI 服务及 Stripe、Auth0、Sentry、Cloudflare、DigitalOcean ASN 等通用基础设施
 # 重复的规则只保留首次出现的一条。本文件不含 IP 规则：AI 的 IP 规则直接引用 https://ruleset.skk.moe/List/ip/ai.conf ，置于配置的 IP 段
 #（MagicRule 的 160.79.104.0/21 混有 Google、Amazon 的地址，不予采用；Anthropic 的 IP 由 skk 的 IP-ASN,399358 覆盖）
+# 已删除会被更早的 skk 去广告、CDN 或 Microsoft 规则先命中的条目（在本列表里不会生效）
 
 # ===== 1. 自用（原 us.list） =====
 # Claude
@@ -112,7 +113,6 @@ DOMAIN,cloudaicompanion.googleapis.com
 DOMAIN,codewhisperer.us-east-1.amazonaws.com
 DOMAIN,copilot-proxy.githubusercontent.com
 DOMAIN,copilot-telemetry-service.githubusercontent.com
-DOMAIN,copilot-telemetry.githubusercontent.com
 DOMAIN,copilot-workspace.githubnext.com
 DOMAIN,copilotprodattachments.blob.core.windows.net
 DOMAIN,developer.meta.com
@@ -232,7 +232,6 @@ DOMAIN-SUFFIX,flow.google.com
 DOMAIN-SUFFIX,gamma.app
 DOMAIN-SUFFIX,gateway.ai.cloudflare.com
 DOMAIN-SUFFIX,gemini.gstatic.com
-DOMAIN-SUFFIX,genspark.ai
 DOMAIN-SUFFIX,githubcopilot.com
 DOMAIN-SUFFIX,grammarly.com
 DOMAIN-SUFFIX,grazie.ai
@@ -335,7 +334,6 @@ DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
 DOMAIN-SUFFIX,runway.com
 DOMAIN-SUFFIX,runwayml.com
 DOMAIN-SUFFIX,sf16-short-sg.bytedapm.com
-DOMAIN-SUFFIX,sider.ai
 DOMAIN-SUFFIX,siliconflow.com
 DOMAIN-SUFFIX,sillylittleguy.org
 DOMAIN-SUFFIX,sourcegraph.com

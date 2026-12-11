@@ -1,11 +1,11 @@
 # NAME: Adobe
 # AUTHOR: Xiao
-# UPDATED: 2026-11-11
+# UPDATED: 2026-12-11
 # https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Adobe/Adobe.list
+# 已删除会被更早的 skk 去广告、CDN 或 Microsoft 规则先命中的条目（在本列表里不会生效）
 
 DOMAIN,cc-ext-prod-pkgs.s3.amazonaws.com
 DOMAIN-SUFFIX,10xfotolia.com
-DOMAIN-SUFFIX,2o7.net
 DOMAIN-SUFFIX,acrobat.com
 DOMAIN-SUFFIX,adbecrsl.com
 DOMAIN-SUFFIX,adobe-aemassets-value.com
@@ -19,7 +19,6 @@ DOMAIN-SUFFIX,adobeaemcloud.net
 DOMAIN-SUFFIX,adobeawards.com
 DOMAIN-SUFFIX,adobecc.com
 DOMAIN-SUFFIX,adobecce.com
-DOMAIN-SUFFIX,adobeccstatic.com
 DOMAIN-SUFFIX,adobecontent.io
 DOMAIN-SUFFIX,adobecreativityawards.com
 DOMAIN-SUFFIX,adobedc.cn
@@ -43,7 +42,6 @@ DOMAIN-SUFFIX,adobesigncdn.com
 DOMAIN-SUFFIX,adobespark.com
 DOMAIN-SUFFIX,adobess.com
 DOMAIN-SUFFIX,adobestock.com
-DOMAIN-SUFFIX,adobetag.com
 DOMAIN-SUFFIX,adobetarget.com
 DOMAIN-SUFFIX,adobetcstrialdvd.com
 DOMAIN-SUFFIX,adobetechcomm.com
@@ -52,7 +50,6 @@ DOMAIN-SUFFIX,adobetechcommdemo.com
 DOMAIN-SUFFIX,adobexdplatform.com
 DOMAIN-SUFFIX,assetsadobe.com
 DOMAIN-SUFFIX,authorxml.com
-DOMAIN-SUFFIX,bam.nr-data.net
 DOMAIN-SUFFIX,behance.net
 DOMAIN-SUFFIX,bluefootcms.com
 DOMAIN-SUFFIX,businesscatalyst.com
@@ -62,8 +59,6 @@ DOMAIN-SUFFIX,compresspdf.new
 DOMAIN-SUFFIX,cotolia.com
 DOMAIN-SUFFIX,creativecloud.com
 DOMAIN-SUFFIX,creativesdk.com
-DOMAIN-SUFFIX,demandbase.com
-DOMAIN-SUFFIX,demdex.net
 DOMAIN-SUFFIX,developria.com
 DOMAIN-SUFFIX,dollarfotoclub.com
 DOMAIN-SUFFIX,dollarphotoclub.com
@@ -85,7 +80,6 @@ DOMAIN-SUFFIX,fotolia.com
 DOMAIN-SUFFIX,fotolia.tv
 DOMAIN-SUFFIX,fotolja.com
 DOMAIN-SUFFIX,fptolia.com
-DOMAIN-SUFFIX,ftcdn.net
 DOMAIN-SUFFIX,geotrust.com
 DOMAIN-SUFFIX,gfotolia.com
 DOMAIN-SUFFIX,globalsign.com
@@ -104,7 +98,6 @@ DOMAIN-SUFFIX,marketing-cloud.com
 DOMAIN-SUFFIX,marketing-nirvana.com
 DOMAIN-SUFFIX,marketo.co.uk
 DOMAIN-SUFFIX,marketo.com
-DOMAIN-SUFFIX,marketo.net
 DOMAIN-SUFFIX,marketo.tv
 DOMAIN-SUFFIX,marketodesigner.com
 DOMAIN-SUFFIX,marketolive.com
@@ -115,16 +108,12 @@ DOMAIN-SUFFIX,mktroute.com
 DOMAIN-SUFFIX,mobilemarketo.com
 DOMAIN-SUFFIX,motolia.com
 DOMAIN-SUFFIX,newrelic.com
-DOMAIN-SUFFIX,omniroot.com
-DOMAIN-SUFFIX,omniture.com
-DOMAIN-SUFFIX,omtrdc.net
 DOMAIN-SUFFIX,pdf.new
 DOMAIN-SUFFIX,photolia.net
 DOMAIN-SUFFIX,photoshop.com
 DOMAIN-SUFFIX,placesdocs.com
 DOMAIN-SUFFIX,revenue-performance-management.com
 DOMAIN-SUFFIX,s2stagehance.com
-DOMAIN-SUFFIX,scene7.com
 DOMAIN-SUFFIX,sign.new
 DOMAIN-SUFFIX,sundanceignite2016.com
 DOMAIN-SUFFIX,symantec.com
@@ -146,6 +135,5 @@ DOMAIN-SUFFIX,frame.io
 DOMAIN-SUFFIX,f.io
 # 补充自 v2fly/domain-list-community（adobe、adobe-activation）
 DOMAIN-SUFFIX,adobestats.io
-DOMAIN-SUFFIX,tubemogul.com
 DOMAIN-SUFFIX,adobeereg.com
 DOMAIN-KEYWORD,adobe
