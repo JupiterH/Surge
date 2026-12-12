@@ -1,0 +1,137 @@
+name: Sub-Store 前端自动部署
+
+# 每天检查 sub-store-org/Sub-Store-Front-End 的最新 Release，
+# 有新版本时下载 dist.zip，部署到 Cloudflare Pages 项目的生产环境，
+# 并把已部署的版本号记录在 .github/substore-frontend-version。
+#
+# 需要在仓库 Settings → Secrets and variables → Actions 中配置：
+#   CLOUDFLARE_API_TOKEN   权限：账户 → Cloudflare Pages → 编辑
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare 账户 ID
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 每天 UTC 19:17（北京时间 03:17）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '版本未变化时也重新部署'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: substore-frontend-deploy
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: sub-store-org/Sub-Store-Front-End
+  ASSET_NAME: dist.zip
+  PAGES_PROJECT: substore
+  PAGES_BRANCH: main # 须与 Pages 项目的生产分支一致，否则只会生成预览部署
+  VERSION_FILE: .github/substore-frontend-version
+  WRANGLER_VERSION: 4.173.1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: 检查上游最新版本
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          latest="$(gh release view --repo "$UPSTREAM_REPO" --json tagName --jq .tagName)"
+          current="$(tr -d '[:space:]' < "$VERSION_FILE" 2>/dev/null || true)"
+          echo "上游最新版本：${latest}；已部署版本：${current:-无}"
+          if [ -z "$latest" ]; then
+            echo "::error::未能获取上游最新版本"
+            exit 1
+          fi
+          newest="$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)"
+          if [ "$FORCE" = "true" ]; then
+            deploy=true
+          elif [ "$latest" != "$current" ] && [ "$newest" = "$latest" ]; then
+            deploy=true
+          else
+            deploy=false
+          fi
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          if [ "$deploy" = "true" ]; then
+            echo "将部署 ${latest}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "已是最新版本 ${current}，跳过部署" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: 下载并解压 dist.zip
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/substore"
+          rm -rf "$work" && mkdir -p "$work/site"
+          gh release download "$VERSION" --repo "$UPSTREAM_REPO" --pattern "$ASSET_NAME" --dir "$work"
+          unzip -q "$work/$ASSET_NAME" -d "$work/site"
+          # dist.zip 内的文件位于 dist/ 子目录，部署的是 dist 目录本身的内容
+          if [ ! -f "$work/site/dist/index.html" ]; then
+            echo "::error::dist.zip 结构与预期不符，未找到 dist/index.html"
+            exit 1
+          fi
+          echo "SITE_DIR=$work/site/dist" >> "$GITHUB_ENV"
+
+      - name: 安装 Node.js
+        if: steps.check.outputs.deploy == 'true'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+
+      - name: 部署到 Cloudflare Pages
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::未配置 CLOUDFLARE_API_TOKEN 或 CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+          npx --yes "wrangler@${WRANGLER_VERSION}" pages deploy "$SITE_DIR" \
+            --project-name "$PAGES_PROJECT" \
+            --branch "$PAGES_BRANCH" \
+            --commit-message "Sub-Store Front-End ${VERSION}" \
+            --commit-dirty=true
+          echo "已部署 ${VERSION} 到 ${PAGES_PROJECT}（${PAGES_BRANCH}）" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 记录已部署版本
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$VERSION" > "$VERSION_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
+          git add "$VERSION_FILE"
+          if git diff --cached --quiet; then
+            echo "版本记录无变化"
+            exit 0
+          fi
+          git commit -m "Sub-Store 前端：已部署 ${VERSION}"
+          for i in 1 2 3; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep 5
+          done
+          echo "::error::版本记录推送失败"
+          exit 1
