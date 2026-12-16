@@ -1,14 +1,14 @@
 /*
   VPS 流量信息 (Surge 面板), 多服务商共用一份脚本
-  依赖参数(argument): provider=<peekabo|666>&id=<服务器ID>&token=<API Token>&ip=<可选>&icon=<SF Symbol>&icon-color=<6位HEX>&ip-mode=<full|mask|hide>
+  依赖参数(argument): provider=<monitor|666>&id=<服务器/节点ID>&token=<API Token>&hub=<探针地址>&name=<面板名>&ip=<可选>&icon=<SF Symbol>&icon-color=<6位HEX>&ip-mode=<full|mask|hide>
   面板内容(标题带用量百分比): [警告] / 国旗 地区 · IP / 进度条 已用 / 总量 / 上下行 / 剩余 · 距重置天数
   面板是比例字体, 过长会自动换行; 各行按最宽的数值实测过, 不超过面板宽度的 93%
   图标颜色: 用量 70% 以上变橙, 90% 以上变红, 其余用 icon-color
 
   服务商:
-    - peekabo: VirtFusion API (vf-hk.peekabo.io), Bearer Token, id 必填
-               已用按出站流量(tx)统计, 与 Peekabo 计费口径一致; 被暂停(suspended)时提示, 图标变红
-               逻辑参考: xream/scripts → surge/modules/sub-store-scripts/sub-info/peekabo.js
+    - monitor: monitor-probe 探针 hub 的公开接口 (<hub>/api/nodes), 无需 Token, id 为节点 ID
+               用量、额度、计量口径(仅出站/双向)和重置日都取探针里该节点的流量设置
+               节点离线时提示(抢占式实例被回收停机也会离线), 图标变红; 接口不返回 IP, ip 需手动填写
     - 666:     六六云只读流量 API (https://666clouds.com/docs/traffic-api), Bearer Token
                id 留空取名下第一台; 接口不返回 IP, ip 需手动填写(留空不显示 IP / 地区)
                限速(policy.state 非 normal)或旧快照时提示, 图标变橙
@@ -26,6 +26,8 @@ const PROVIDER_KEY = unquote(ARGS.provider).toLowerCase();
 const SERVER_ID = unquote(ARGS.id);
 const API_TOKEN = unquote(ARGS.token);
 const MANUAL_IP = unquote(ARGS.ip);
+const HUB_URL = unquote(ARGS.hub).replace(/\/+$/, "");
+const PANEL_NAME = unquote(ARGS.name);
 
 const HTTP_TIMEOUT = 5; // 单个请求超时(秒), Surge $httpClient 的 timeout 单位为秒
 // 地区查询超时(秒): 最坏情况 5 + 3 + 3 = 11s, 留在模块 timeout=15 以内
@@ -49,41 +51,38 @@ const IP_MODE = ["full", "mask", "hide"].includes(ipModeRaw) ? ipModeRaw : "mask
   数值未知用 NaN / null; 失败时 throw new Error("给用户看的提示")
 */
 const PROVIDERS = {
-  peekabo: {
-    title: "Peekabo Server",
-    name: "Peekabo",
+  monitor: {
+    title: `${PANEL_NAME || "VPS"} Server`,
+    name: PANEL_NAME || "VPS",
     requireId: true,
+    requireToken: false,
     async fetch() {
-      const res = await httpGet(
-        `https://vf-hk.peekabo.io/api/server/${encodeURIComponent(SERVER_ID)}?state=true`,
-        authHeaders()
-      );
-      if (res.status === 401 || res.status === 403) throw new Error(`Token 无效或无权限 (HTTP ${res.status})`);
-      if (res.status !== 200) throw new Error(`API 请求失败 (HTTP ${res.status})`);
+      if (!/^https?:\/\//.test(HUB_URL)) throw new Error("请在模块参数中填写探针地址");
+      const res = await httpGet(`${HUB_URL}/api/nodes`, { Accept: "application/json" });
+      if (res.status !== 200) throw new Error(`探针请求失败 (HTTP ${res.status})`);
 
-      const data = parseJson(res.body)?.data;
-      const traffic = data?.state?.network?.primary?.traffic;
-      const limit = String(data?.network?.primary?.limit || "").trim().match(/^(\d+(?:\.\d+)?)\s*(MB|GB|TB)$/i);
-      const used = traffic?.tx; // 出站流量
-      const quota = limit ? Number(limit[1]) * 1024 ** { MB: 2, GB: 3, TB: 4 }[limit[2].toUpperCase()] : NaN;
-      const resetAt = Date.parse(data?.currentMonthlyPeriod?.end);
-      if (!Number.isFinite(used) || used < 0 || !(quota > 0) || !Number.isFinite(resetAt)) {
-        throw new Error("API 返回的流量信息不完整");
-      }
+      const json = parseJson(res.body);
+      const nodes = Array.isArray(json) ? json : json?.nodes || [];
+      const node = nodes.find((n) => String(n.id) === SERVER_ID);
+      if (!node) throw new Error(`探针里没有 ID 为 ${SERVER_ID} 的节点`);
+
+      const used = num(node.month_used);
+      if (!Number.isFinite(used)) throw new Error("探针返回的流量信息不完整");
+      const quota = num(node.traffic_limit);
+      const unlimited = !(quota > 0);
 
       const warnings = [];
-      // 续费信息不在 VirtFusion 接口里, 未续费等原因被暂停时 suspended 为 true
-      if (data?.suspended === true) warnings.push({ text: "已暂停, 请检查续费", level: "error" });
+      if (node.online === false) warnings.push({ text: "节点离线, 可能已停机", level: "error" });
 
       return {
-        ip: data?.network?.primary?.ipv4?.[0]?.address || "",
+        ip: "", // 公开接口不返回 IP
         used,
-        quota,
-        unlimited: false,
-        remaining: Math.max(0, quota - used),
-        down: traffic?.rx, // 入站流量
-        up: used,
-        resetAt,
+        quota: unlimited ? NaN : quota,
+        unlimited,
+        remaining: unlimited ? NaN : quota - used,
+        down: num(node.month_rx),
+        up: num(node.month_tx),
+        resetAt: nextResetAt(num(node.traffic_reset_day)),
         warnings,
       };
     },
@@ -177,6 +176,21 @@ function parseJson(body) {
 
 const authHeaders = () => ({ Accept: "application/json", Authorization: `Bearer ${API_TOKEN}` });
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+
+// 下一个重置日(每月 day 号 0 点, 按北京时间; 当月没有这一天时取月末), 返回毫秒时间戳
+function nextResetAt(day) {
+  if (!(day >= 1 && day <= 31)) return NaN;
+  const OFFSET = 8 * 3600 * 1000;
+  const now = new Date(Date.now() + OFFSET); // 用 UTC 字段表示北京时间
+  const at = (y, m) => {
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return Date.UTC(y, m, Math.min(day, last)) - OFFSET;
+  };
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+  const thisMonth = at(y, m);
+  return thisMonth > Date.now() ? thisMonth : at(y, m + 1);
+}
 
 function httpGet(url, headers, timeout = HTTP_TIMEOUT) {
   return new Promise((resolve, reject) => {
@@ -359,7 +373,7 @@ function finish(title, content, icon, iconColor) {
   try {
     if (!provider) return fail(`未知的服务商 provider=${PROVIDER_KEY || "(空)"}`);
     if (provider.requireId && !SERVER_ID) return fail("请在模块参数中填写 id");
-    if (!API_TOKEN) return fail("请在模块参数中填写 token");
+    if (provider.requireToken !== false && !API_TOKEN) return fail("请在模块参数中填写 token");
 
     const info = await provider.fetch();
     const ip = MANUAL_IP || info.ip;
