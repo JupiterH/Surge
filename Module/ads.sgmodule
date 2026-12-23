@@ -1,7 +1,7 @@
 #!name = 𝘼𝙣𝙩𝙞-𝙖𝙙𝙨
 #!desc = 去广告合集
 #!category = 𝑨𝒏𝒕𝒊-𝑨𝑫
-#!date = 2026-11-11
+#!date = 2026-12-23
 #! 包含两步路、小米音箱、淘宝、盒马、菜鸟、得物、京东、彩云天气、小象超市、豆瓣、掌上英雄联盟、12306、什么值得买
 # 来源（两步路）：两步路户外助手去广告 by 可莉🅥 https://kelee.one/Tool/Loon/Lpx/2bulu_remove_ads.lpx
 # 来源（小米音箱）：小米音箱去广告 by 可莉🅥 https://kelee.one/Tool/Loon/Lpx/XiaomiSpeaker_remove_ads.lpx
@@ -72,7 +72,7 @@ http-response-jq ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ 'del(.materialsLi
 http-response-jq ^https:\/\/app-api\.smzdm\.com\/util\/update$ '.data.silence_local_push = 0 | .data.baichuan_redirect_switch = 0'
 http-response-jq ^https:\/\/app-api\.smzdm\.com\/util\/update$ 'del(.data.silence_local_push_msg, .data.video_cache_num_configs, .data.haojia_widget, .data.widget, .data.operation_float)'
 http-response-jq ^https:\/\/app-api\.smzdm\.com\/util\/update$ 'def r: if type=="object" then if has("ad_campaign_name") and (.ad_campaign_name|type=="string") and (.ad_campaign_name|test("\\S")) then empty else . end elif type=="array" then map(r) else . end; .data.operation_float |= map(map(r))'
-http-response-jq ^https:\/\/homepage-api\.smzdm\.com\/v3\/home\? jq-path="https://raw.githubusercontent.com/JupiterH/Surge/main/Scripts/smzdm/home_smzdm_remove_ads.jq"
+http-response-jq ^https:\/\/homepage-api\.smzdm\.com\/v3\/home\? '.data.component |= map( if (.zz_content | type) == "array" then .zz_content |= map( select( ( (.ad_campaign_id? | type == "string" and length > 0) // false ) or ( (.tag? | type == "string" and length > 0) // false ) or ( (.model_type? == "ads" and (type == "string")) // false ) | not ) ) else . end ) | .data.component |= map( select(.zz_type == "circular_banner" or .zz_type == "filter" or .zz_type == "list") ) | .data.component |= map( .zz_content |= ( if type == "array" then map( if type == "object" and (.article_channel_type // "") == "questionnaire" then empty else . end ) else . end ) ) | del(.data.theme) | .data.component |= map( if .zz_content | type == "object" then .zz_content |= del(.circular_banner_option) else . end )'
 http-response-jq ^https:\/\/haojia-api\.smzdm\.com\/home\/list\? 'del(.data.header_operation.theme)'
 http-response-jq ^https:\/\/haojia-api\.smzdm\.com\/home\/list\? '.data.rows |= map(select(.cell_type == "39001")) | .data.banner_v2 |= map(select(.cell_type == "21028"))'
 http-response-jq ^https:\/\/haojia\.m\.smzdm\.com\/detail_modul\/user_related_modul\? 'del(.data.super_coupon)'
