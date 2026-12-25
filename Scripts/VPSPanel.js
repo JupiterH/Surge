@@ -7,7 +7,7 @@
 
   服务商:
     - monitor: monitor-probe 探针 hub 的公开接口 (<hub>/api/nodes), 无需 Token, id 为节点 ID
-               用量、额度、计量口径(仅出站/双向)和重置日都取探针里该节点的流量设置
+               用量、额度、计量口径(仅出站/双向)、单位进制(1000/1024)和重置日都取探针里该节点的流量设置
                节点离线时提示(抢占式实例被回收停机也会离线), 图标变红; 接口不返回 IP, ip 需手动填写
     - 666:     六六云只读流量 API (https://666clouds.com/docs/traffic-api), Bearer Token
                id 留空取名下第一台; 接口不返回 IP, ip 需手动填写(留空不显示 IP / 地区)
@@ -47,7 +47,7 @@ const IP_MODE = ["full", "mask", "hide"].includes(ipModeRaw) ? ipModeRaw : "mask
 
 /* ================= 服务商 =================
   fetch() 成功时返回:
-    { ip, used, quota, unlimited, remaining, down, up, resetAt(ms), warnings: [{ text, level: "warn"|"error" }] }
+    { ip, used, quota, unlimited, remaining, down, up, resetAt(ms), base(1000|1024, 可省略), warnings: [{ text, level: "warn"|"error" }] }
   数值未知用 NaN / null; 失败时 throw new Error("给用户看的提示")
 */
 const PROVIDERS = {
@@ -83,6 +83,7 @@ const PROVIDERS = {
         down: num(node.month_rx),
         up: num(node.month_tx),
         resetAt: nextResetAt(num(node.traffic_reset_day)),
+        base: num(node.traffic_base) === 1000 ? 1000 : 1024,
         warnings,
       };
     },
@@ -207,13 +208,14 @@ function maskIp(ip) {
   return ip;
 }
 
-function formatBytes(bytes) {
+// base: 服务商计量 1 GB 用 1000 还是 1024
+function formatBytes(bytes, base = 1024) {
   if (!Number.isFinite(bytes) || bytes < 0) return "N/A";
   const units = ["B", "KB", "MB", "GB", "TB", "PB"];
   let i = 0;
   let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
+  while (v >= base && i < units.length - 1) {
+    v /= base;
     i++;
   }
   return `${v.toFixed(v >= 100 ? 0 : 2)} ${units[i]}`;
@@ -233,8 +235,8 @@ function formatBps(bps) {
 }
 
 // "17.77 / 540 GB": 单位相同时前一个数省略单位
-function formatUsage(used, quota) {
-  const [a, b] = [formatBytes(used), formatBytes(quota)];
+function formatUsage(used, quota, base) {
+  const [a, b] = [formatBytes(used, base), formatBytes(quota, base)];
   const unit = b.split(" ")[1];
   return `${a.endsWith(` ${unit}`) ? a.slice(0, -unit.length - 1) : a} / ${b}`;
 }
@@ -344,16 +346,16 @@ function render(info) {
   if (ip && info.geo && estWidth(where) > MAX_LINE_WIDTH) where = whereLine(info.geo.region.split(" ")[0]);
   if (where) lines.push(where);
 
-  if (info.unlimited) lines.push(`已用 ${formatBytes(info.used)} · 不限量`);
-  else if (Number.isFinite(info.pct)) lines.push(`${usageBar(info.pct)} ${formatUsage(info.used, info.quota)}`);
-  else lines.push(`已用 ${formatBytes(info.used)}`);
+  if (info.unlimited) lines.push(`已用 ${formatBytes(info.used, info.base)} · 不限量`);
+  else if (Number.isFinite(info.pct)) lines.push(`${usageBar(info.pct)} ${formatUsage(info.used, info.quota, info.base)}`);
+  else lines.push(`已用 ${formatBytes(info.used, info.base)}`);
 
   if (Number.isFinite(info.down) && Number.isFinite(info.up)) {
-    lines.push(`↓ ${formatBytes(info.down)} · ↑ ${formatBytes(info.up)}`);
+    lines.push(`↓ ${formatBytes(info.down, info.base)} · ↑ ${formatBytes(info.up, info.base)}`);
   }
 
   const tail = [];
-  if (!info.unlimited && Number.isFinite(info.remaining)) tail.push(`剩余 ${formatBytes(Math.max(0, info.remaining))}`);
+  if (!info.unlimited && Number.isFinite(info.remaining)) tail.push(`剩余 ${formatBytes(Math.max(0, info.remaining), info.base)}`);
   if (Number.isFinite(info.resetAt)) {
     const days = Math.max(0, Math.ceil((info.resetAt - Date.now()) / 86400000));
     tail.push(days > 0 ? `${days} 天后重置` : "今天重置");

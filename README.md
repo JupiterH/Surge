@@ -93,7 +93,7 @@ iKuuu 签到的脚本镜像于 `Scripts/iKuuu/`，参数如下：
 
 | 模块 | 脚本 | 内容 |
 |---|---|---|
-| `VPSPanel.sgmodule` | `Scripts/VPSPanel.js` | 阿里云与六六云的流量信息：地区与 IP、用量进度条、上下行流量、剩余流量、距重置的天数 |
+| `VPSPanel.sgmodule` | `Scripts/VPSPanel.js` | 阿里云、GoMami 与六六云的流量信息：地区与 IP、用量进度条、上下行流量、剩余流量、距重置的天数 |
 | `Rates.sgmodule` | `Scripts/Rates.js` | 人民币对美元、欧元、英镑、港币、日元、韩元、里拉的汇率，每小时刷新一次 |
 | `Holiday.sgmodule` | `Scripts/Timecard.js` | 最近三个节假日或纪念日的倒计时；节日当天 8:00 推送一条通知 |
 | `interface-info.sgmodule` | [xream/scripts](https://github.com/xream/scripts) | 网络接口的实时速率与流量 |
@@ -103,13 +103,14 @@ Surge 面板仅支持纯文本，各脚本通过全角空格与固定的字符�
 
 ### VPS 面板
 
-服务器 ID 与 API Token 通过模块参数配置，仅保存于本机，不随仓库分发。阿里云的流量取自 [monitor](https://github.com/monitor-probe/monitor) 探针 hub 的公开接口 `/api/nodes`，无需密钥；额度、计量口径与重置日均以探针中该节点的流量设置为准，节点离线时面板显示警告。
+服务器 ID 与 API Token 通过模块参数配置，仅保存于本机，不随仓库分发。阿里云与 GoMami 的流量取自 [monitor](https://github.com/monitor-probe/monitor) 探针 hub 的公开接口 `/api/nodes`，无需密钥；额度、计量口径、单位进制与重置日均以探针中该节点的流量设置为准，节点离线时面板显示警告。
 
 | 参数 | 说明 |
 |---|---|
 | `Aliyun-Hub`、`Aliyun-ID`、`Aliyun-IP` | 探针 hub 的地址与该服务器在探针中的节点 ID。该接口不返回 IP，如需显示 IP 与地区，须手动填写 `Aliyun-IP` |
+| `GoMami-ID`、`GoMami-IP` | GoMami 服务器在同一探针中的节点 ID 与 IP，探针地址沿用 `Aliyun-Hub`。`GoMami-IP` 留空时不显示 IP 与地区 |
 | `666-Token`、`666-ID`、`666-IP` | 六六云的流量 API 密钥。`666-ID` 留空时取账户下的第一台服务器；该接口不返回 IP，如需显示 IP 与地区，须手动填写 `666-IP` |
-| `禁用Aliyun`、`禁用666` | 填入 `#` 可关闭对应服务商的面板 |
+| `禁用Aliyun`、`禁用GoMami`、`禁用666` | 填入 `#` 可关闭对应服务商的面板 |
 | `icon`、`icon-color` | 面板图标及其颜色。用量达到 70% 时图标变为橙色，达到 90% 时变为红色 |
 | `ip-mode` | IP 的显示方式：`full` 为完整显示，`mask` 为隐去后两段，`hide` 为不显示 |
 
