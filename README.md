@@ -33,20 +33,24 @@
 
 | 策略组 | 默认 | 用途 |
 |---|---|---|
-| 🚀 节点选择 | ♻️ 自动选择 | 默认代理出口，同时用于 CDN 与测速 |
+| 🚀 节点选择 | ♻️ 自动选择 | 默认代理出口，同时用于测速 |
 | 🤖 AI | 🇺🇸 美国 | OpenAI、Claude、Gemini 及 Apple Intelligence |
-| 📺 流媒体 | 🚀 节点选择 | 各地区流媒体 |
+| ▶️ YouTube | 🇺🇸 美国 | YouTube 视频与服务接口 |
+| 🔎 Google | 🇺🇸 美国 | Google 搜索、账号及其他服务 |
+| 📺 流媒体 | 🚀 节点选择 | 其他流媒体 |
 | ✈️ Telegram | 🚀 节点选择 | Telegram 域名与 IP |
 | 🍎 Apple / Ⓜ️ 微软 | 直连 | 系统服务与国内 CDN |
 | 🅰️ Adobe | 直连 | 可切换为 REJECT 以阻止联网验证 |
 | 💳 PayPal | 🇺🇸 美国 | PayPal、Venmo、Braintree |
-| ⬇️ 下载 | 🚀 节点选择 | 软件更新与系统镜像等大文件，可指定低倍率节点 |
-| 🌐 国外网站 | 🚀 节点选择 | Google、GitHub、Twitter 等常见国外服务 |
+| ⬇️ 下载 | 🚀 节点选择 | 通用 CDN、软件更新与系统镜像，可指定低倍率节点 |
+| 🌐 国外网站 | 🚀 节点选择 | GitHub、Twitter 等常见国外服务 |
 | 🐟 漏网之鱼 | 🚀 节点选择 | 未命中任何规则的流量 |
 
 地区分组包括香港、台湾、日本、新加坡、美国，均为 `smart` 类型。
 
-分流规则的顺序依照 [SukkaW/Surge](https://github.com/SukkaW/Surge) 的说明：所有 `DOMAIN-SET` 与 `non_ip` 规则均置于 `ip` 规则之前，以避免对需要代理的域名提前发起 DNS 解析。
+YouTube 与 Google 使用 [Surge Geosite](https://github.com/xxxbrian/Surge-Geosite) 的 Surge 规则集。通用 CDN 优先匹配，因此部分缩略图和字体由下载组处理。YouTube 优先于流媒体和 Google。Apple 与微软的国内 CDN 优先于通用下载，AI 优先于 Apple 和微软的通用服务。
+
+域名与 IP 规则的排列参考 [SukkaW/Surge](https://github.com/SukkaW/Surge) 的说明：所有 `DOMAIN-SET` 与 `non_ip` 规则均置于 `ip` 规则之前，以避免对需要代理的域名提前发起 DNS 解析。
 
 ### Clash 版本
 
