@@ -48,7 +48,7 @@
 
 地区分组包括香港、台湾、日本、新加坡、美国，均为 `smart` 类型。
 
-YouTube 与 Google 使用 [Surge Geosite](https://github.com/xxxbrian/Surge-Geosite) 的 Surge 规则集。通用 CDN 优先匹配，因此部分缩略图和字体由下载组处理。YouTube 优先于流媒体和 Google。Apple 与微软的国内 CDN 优先于通用下载，AI 优先于 Apple 和微软的通用服务。
+YouTube 与 Google 使用 [Surge Geosite](https://github.com/xxxbrian/Surge-Geosite) 的 Surge 规则集。测速之后先匹配 AI 和 Apple Intelligence，再匹配通用 CDN。Claude 遥测等同时命中两类规则的请求走 AI 组，部分缩略图和字体仍由下载组处理。YouTube 优先于流媒体和 Google。Apple 与微软的国内 CDN 优先于通用下载。
 
 域名与 IP 规则的排列参考 [SukkaW/Surge](https://github.com/SukkaW/Surge) 的说明：所有 `DOMAIN-SET` 与 `non_ip` 规则均置于 `ip` 规则之前，以避免对需要代理的域名提前发起 DNS 解析。
 
