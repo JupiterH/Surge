@@ -1,6 +1,6 @@
 # NAME: AI
 # AUTHOR: Xiao
-# UPDATED: 2026-12-11
+# UPDATED: 2027-01-01
 # 合并自三处来源，按来源分组：
 #   1. 自用：Claude、Muse AI、Ultra Mobile（原 us.list）
 #   2. Sukka's Ruleset（AGPL 3.0）https://ruleset.skk.moe/List/non_ip/ai.conf ，快照 2026-11-24（源站更新于 2026-11-19）
@@ -13,11 +13,14 @@
 # ===== 1. 自用（原 us.list） =====
 # Claude
 DOMAIN-SUFFIX,anthropic.com
+DOMAIN,anthropic.auth0.com
 DOMAIN-SUFFIX,claude.ai
 DOMAIN-SUFFIX,claude.com
 DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,servd-anthropic-website.b-cdn.net
 DOMAIN-SUFFIX,usefathom.com
+DOMAIN-KEYWORD,anthropic
+DOMAIN-KEYWORD,claude
 # Claude 遥测：Datadog 日志/前端监控、Sentry 错误上报（Anthropic 专属组织）
 DOMAIN,http-intake.logs.us5.datadoghq.com
 DOMAIN,browser-intake-us5-datadoghq.com
