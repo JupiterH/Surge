@@ -1,7 +1,7 @@
 #!name = 𝘼𝙣𝙩𝙞-𝙖𝙙𝙨
 #!desc = 去广告合集
 #!category = 𝑨𝒏𝒕𝒊-𝑨𝑫
-#!date = 2026-12-24
+#!date = 2027-01-02
 #! 包含两步路、小米音箱、淘宝、盒马、菜鸟、得物、京东、彩云天气、小象超市、豆瓣、掌上英雄联盟、12306、什么值得买
 # 来源（两步路）：两步路户外助手去广告 by 可莉🅥 https://kelee.one/Tool/Loon/Lpx/2bulu_remove_ads.lpx
 # 来源（小米音箱）：小米音箱去广告 by 可莉🅥 https://kelee.one/Tool/Loon/Lpx/XiaomiSpeaker_remove_ads.lpx
@@ -105,7 +105,6 @@ http-response-jq ^https:\/\/post\.m\.smzdm\.com\/ajax_app\/ajax_get_footer_list\
 ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.o2o\.ad\.gateway\.get data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-^https:\/\/(?:gw|heic)\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(?:octopus|tps)-(?:1080|1125)-\d{4}\.(?:jpg|png)_(?:1\d{3}|9\d{2})x(?:\d|1\d{3}|9\d{2})q[59]0 data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 # 盒马
@@ -191,4 +190,4 @@ http-response-jq ^https:\/\/post\.m\.smzdm\.com\/ajax_app\/ajax_get_footer_list\
 12306-移除12306应用内广告 = type=http-request, pattern=^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/JupiterH/Surge/main/Scripts/12306/12306_remove_ads.js
 
 [MITM]
-hostname = %APPEND% helper.2bulu.com, marketing-aibox.v.mitvos.com, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, acs-m.freshippo.com, netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com, app.dewu.com, api.m.jd.com, biz.cyapi.cn, starplucker.cyapi.cn, api.caiyunapp.com, cdn-w.caiyunapp.com, wrapper.cyapi.cn, portal-portm.meituan.com, mall.meituan.com, businessapi.ksedt.com, api.douban.com, frodo.douban.com, m.douban.com, mlol.qt.qq.com, ad.12306.cn, mobile.12306.cn, app-api.smzdm.com, homepage-api.smzdm.com, h5.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, haojia-cdn.smzdm.com, post.m.smzdm.com
+hostname = %APPEND% helper.2bulu.com, marketing-aibox.v.mitvos.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, acs-m.freshippo.com, netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com, app.dewu.com, api.m.jd.com, biz.cyapi.cn, starplucker.cyapi.cn, api.caiyunapp.com, cdn-w.caiyunapp.com, wrapper.cyapi.cn, portal-portm.meituan.com, mall.meituan.com, businessapi.ksedt.com, api.douban.com, frodo.douban.com, m.douban.com, mlol.qt.qq.com, ad.12306.cn, mobile.12306.cn, app-api.smzdm.com, homepage-api.smzdm.com, h5.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, haojia-cdn.smzdm.com, post.m.smzdm.com
